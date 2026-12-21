@@ -233,16 +233,15 @@ def get_svc(
         max_order = max(map(len, observables))
 
     s_groups = []
-    neigh_set_a_sub = dict(df.groupby("a")["b"].apply(list).reset_index().values)
+    # neigh_set_a_sub = dict(df.groupby("a")["b"].apply(list).reset_index().values)
     N = df.b.nunique()
     na = df.a.nunique()
 
     svh_dfs = []
 
     for order in list(range(min_order, max_order + 1))[::-1]:
-        drop = []
-        for l in list(map(lambda x: tuple(combinations(x, order)), s_groups)):
-            drop.extend(l)
+        # A set: every candidate group below is checked against it.
+        drop = {g for group in s_groups for g in combinations(group, order)}
 
         deg_a = Counter(df.a)
         groups = defaultdict(int)
