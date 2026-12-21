@@ -37,6 +37,18 @@ def _approximated_pvalue(t):
         return p
 
 
+def _approximated_pvalues(tuples_params):
+    """
+    ``_approximated_pvalue`` for many tuples at once, with one scipy call instead of
+    one per tuple. All tuples must have the same length (one order of hyperlinks).
+    """
+    if not tuples_params:
+        return []
+    params = np.array(tuples_params)
+    n12, n, ns = params[:, 0], params[:, 1], params[:, 2:]
+    return st.binom.sf(n12 - 1, p=np.prod(ns / n[:, None], axis=1), n=n)
+
+
 def _get_bipartite_representation(hypergraph):
     def _as_int_multiplicity(w):
         if w is None:
@@ -158,7 +170,7 @@ def get_svh(
             p.close()
         else:
             pvalues[order] = dict(
-                zip(tuples_order, map(_approximated_pvalue, tuples_params))
+                zip(tuples_order, _approximated_pvalues(tuples_params))
             )
 
     svh = {}
@@ -266,7 +278,7 @@ def get_svc(
             pvalues = dict(zip(groups, p.map(_approximated_pvalue, tuples_params)))
             p.close()
         else:
-            pvalues = dict(zip(groups, map(_approximated_pvalue, tuples_params)))
+            pvalues = dict(zip(groups, _approximated_pvalues(tuples_params)))
 
         n_possible = binom(na, order)
         bonf = alpha / n_possible
